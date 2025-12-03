@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>變數召喚師：四大元素篇</title>
+    <style>
+        :root {
+            --bg: #111827;
+            --card: #1f2937;
+            --text: #f3f4f6;
+            
+            --nature: #10b981; /* Direct */
+            --water: #3b82f6;  /* Inverse */
+            --fire: #f59e0b;   /* Joint */
+            --thunder: #8b5cf6; /* Partial */
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- 1. 主選單 (四大元素) --- */
+        #mainMenu {
+            width: 900px;
+            max-width: 95%;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        header { text-align: center; margin: 30px 0; }
+        h1 { margin: 0; font-size: 2.2em; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .element-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .element-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        .pet-preview { font-size: 4em; margin-right: 20px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); }
+        .card-info { flex: 1; }
+        .card-title { font-size: 1.5em; font-weight: bold; margin-bottom: 5px; }
+        .card-level { font-size: 0.9em; color: #9ca3af; margin-bottom: 10px; }
+
+        /* 進度條 */
+        .progress-bg { width: 100%; height: 8px; background: #374151; border-radius: 4px; }
+        .progress-fill { height: 100%; width: 0%; border-radius: 4px; transition: width 0.5s; }
+
+        /* 顏色主題 */
+        .theme-nature { border-color: var(--nature); }
+        .theme-nature .card-title { color: var(--nature); }
+        .theme-nature .progress-fill { background: var(--nature); }
+
+        .theme-water { border-color: var(--water); }
+        .theme-water .card-title { color: var(--water); }
+        .theme-water .progress-fill { background: var(--water); }
+
+        .theme-fire { border-color: var(--fire); }
+        .theme-fire .card-title { color: var(--fire); }
+        .theme-fire .progress-fill { background: var(--fire); }
+
+        .theme-thunder { border-color: var(--thunder); }
+        .theme-thunder .card-title { color: var(--thunder); }
+        .theme-thunder .progress-fill { background: var(--thunder); }
+
+
+        /* --- 2. 子選單 (題型選擇) --- */
+        #typeMenu {
+            display: none;
+            width: 800px;
+            max-width: 90%;
+            text-align: center;
+        }
+        .type-grid { display: flex; gap: 20px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+        .type-btn {
+            background: var(--card);
+            padding: 20px 40px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px solid #374151;
+            color: white;
+            font-size: 1.1em;
+            width: 200px;
+            transition: 0.2s;
+        }
+        .type-btn:hover { background: #374151; border-color: white; }
+        
+        .back-btn { margin-top: 30px; background: none; border: none; color: #9ca3af; cursor: pointer; text-decoration: underline; font-size: 1em; }
+
+
+        /* --- 3. 遊戲介面 (左右分割) --- */
+        #gameInterface {
+            display: none;
+            width: 1000px;
+            max-width: 95%;
+            height: 550px;
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            flex-direction: row;
+        }
+
+        /* 左側：寵物區 */
+        .pet-zone {
+            width: 35%;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-right: 1px solid #374151;
+            padding: 20px;
+            text-align: center;
+        }
+        .game-pet { font-size: 8em; animation: float 3s ease-in-out infinite; cursor: pointer; }
+        .pet-status { margin-top: 20px; }
+        .pet-name-display { font-size: 1.4em; font-weight: bold; margin-bottom: 5px; color: var(--text); }
+        .pet-desc-display { font-size: 0.9em; color: #9ca3af; }
+        
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+
+        /* 右側：答題區 */
+        .quiz-zone {
+            width: 65%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .quiz-header { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #374151; padding-bottom: 10px; }
+        .q-tag { padding: 4px 12px; border-radius: 12px; font-size: 0.8em; font-weight: bold; background: #374151; color: white;}
+        
+        .q-content { font-size: 1.4em; line-height: 1.6; flex-grow: 1; }
+        
+        .input-row { display: flex; gap: 10px; align-items: center; margin-top: auto; }
+        
+        /* 支援文字輸入的 Input */
+        input[type="text"] {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #374151;
+            background: #111827;
+            color: white;
+            font-size: 1.2em;
+            width: 200px;
+            font-family: inherit;
+        }
+        input[type="text"]:focus { outline: none; border-color: #9ca3af; }
+
+        .btn-action {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            background: #4b5563; /* Default */
+        }
+        .btn-action:hover { filter: brightness(1.2); }
+
+        .feedback-box {
+            margin-top: 15px;
+            min-height: 30px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .success-msg { color: #34d399; }
+        .error-msg { color: #f87171; }
+
+    </style>
+</head>
+<body>
+
+    <header id="mainHeader">
+        <h1>Variable Summoner</h1>
+        <div style="color: #9ca3af;">選擇元素流派，輸入數字或符號(如 %) 來進化你的召喚獸</div>
+    </header>
+
+    <div id="mainMenu">
+        <div class="element-card theme-nature" onclick="selectElement('nature')">
+            <div class="pet-preview" id="icon-nature">🌱</div>
+            <div class="card-info">
+                <div class="card-title">正變 (Direct)</div>
+                <div class="card-level" id="lvl-nature">Lv.1 森之種子</div>
+                <div class="progress-bg"><div class="progress-fill" id="bar-nature"></div></div>
+            </div>
+        </div>
+
+        <div class="element-card theme-water" onclick="selectElement('water')">
+            <div class="pet-preview" id="icon-water">💧</div>
+            <div class="card-info">
+                <div class="card-title">反變 (Inverse)</div>
+                <div class="card-level" id="lvl-water">Lv.1 純淨水滴</div>
+                <div class="progress-bg"><div class="progress-fill" id="bar-water"></div></div>
+            </div>
+        </div>
+
+        <div class="element-card theme-fire" onclick="selectElement('fire')">
+            <div class="pet-preview" id="icon-fire">🕯️</div>
+            <div class="card-info">
+                <div class="card-title">聯變 (Joint)</div>
+                <div class="card-level" id="lvl-fire">Lv.1 微弱火花</div>
+                <div class="progress-bg"><div class="progress-fill" id="bar-fire"></div></div>
+            </div>
+        </div>
+
+        <div class="element-card theme-thunder" onclick="selectElement('thunder')">
+            <div class="pet-preview" id="icon-thunder">🔋</div>
+            <div class="card-info">
+                <div class="card-title">部分變 (Partial)</div>
+                <div class="card-level" id="lvl-thunder">Lv.1 舊電池</div>
+                <div class="progress-bg"><div class="progress-fill" id="bar-thunder"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="typeMenu">
+        <h2 id="selectedTopicTitle">選擇訓練項目</h2>
+        <div class="type-grid">
+            <button class="type-btn" onclick="startGame('basic')">🧮 基礎運算<br><span style="font-size:0.7em">求 k 值與未知數</span></button>
+            <button class="type-btn" onclick="startGame('percent')">📊 百分數變化<br><span style="font-size:0.7em">增加/減少 %</span></button>
+            <button class="type-btn" onclick="startGame('app')">🌍 應用題<br><span style="font-size:0.7em">幾何、物理、生活</span></button>
+        </div>
+        <button class="back-btn" onclick="goHome()">返回主頁</button>
+    </div>
+
+    <div id="gameInterface">
+        <div class="pet-zone">
+            <div class="game-pet" id="gamePetIcon" onclick="petInteract()">🌱</div>
+            <div class="pet-status">
+                <div class="pet-name-display" id="gamePetName">Lv.1 森之種子</div>
+                <div class="pet-desc-display" id="gamePetDesc">答對題目來幫助我進化！</div>
+            </div>
+        </div>
+
+        <div class="quiz-zone">
+            <div class="quiz-header">
+                <button class="back-btn" style="margin:0; font-size:0.9em" onclick="goBackToType()">退出訓練</button>
+                <span class="q-tag" id="gameQTag">基礎運算</span>
+            </div>
+            
+            <div class="q-content" id="questionText">題目載入中...</div>
+
+            <div class="feedback-box" id="feedbackArea"></div>
+
+            <div class="input-row">
+                <input type="text" id="playerInput" placeholder="輸入答案 (可打 %)" autocomplete="off">
+                <button class="btn-action" id="submitBtn" onclick="checkAnswer()">提交</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- 遊戲資料庫 ---
+    
+    // 進化路線 (每個元素 4 個階段)
+    const evolutionPaths = {
+        nature: [
+            { name: "Lv.1 森之種子", icon: "🌱", desc: "正在吸收大地的養分..." },
+            { name: "Lv.2 嫩芽精靈", icon: "🌿", desc: "已經長出第一片葉子！" },
+            { name: "Lv.3 森林守護者", icon: "🌳", desc: "根基穩固，能擋風雨。" },
+            { name: "Lv.MAX 世界樹之靈", icon: "🧚‍♀️", desc: "掌握自然界所有正變法則！" }
+        ],
+        water: [
+            { name: "Lv.1 純淨水滴", icon: "💧", desc: "隨波逐流的小水滴。" },
+            { name: "Lv.2 活泉史萊姆", icon: "🧊", desc: "形狀隨容器改變 (反變)。" },
+            { name: "Lv.3 深海鯨魚", icon: "🐳", desc: "承受深海壓力的強者。" },
+            { name: "Lv.MAX 海洋領主", icon: "🔱", desc: "控制潮汐與反變的力量！" }
+        ],
+        fire: [
+            { name: "Lv.1 微弱火花", icon: "🕯️", desc: "風一吹就會熄滅。" },
+            { name: "Lv.2 烈焰狐", icon: "🦊", desc: "多變數混合的靈活身手。" },
+            { name: "Lv.3 熔岩巨獸", icon: "🌋", desc: "能量隨著體積爆發！" },
+            { name: "Lv.MAX 不死鳳凰", icon: "🦅", desc: "在聯變的烈火中重生！" }
+        ],
+        thunder: [
+            { name: "Lv.1 舊電池", icon: "🔋", desc: "能量不穩定..." },
+            { name: "Lv.2 閃電球", icon: "🔮", desc: "固定部分與變動部分的結合。" },
+            { name: "Lv.3 雷雲豹", icon: "🐆", desc: "速度隨時間正變！" },
+            { name: "Lv.MAX 雷神索爾", icon: "⚡", desc: "掌管所有部分變的方程！" }
+        ]
+    };
+
+    // 題目庫 (結構：元素 -> 題型 -> 題目列表)
+    const questionBank = {
+        nature: { // Direct
+            basic: [
+                { q: "y 隨 x 正變。當 x=3, y=12。求 k。", a: "4" },
+                { q: "y 隨 x 正變。當 x=5, y=20。求 x=7 時的 y。", a: "28" },
+                { q: "A 隨 r² 正變。若 A = 3r²，當 r=4 時，A 是多少？", a: "48" }
+            ],
+            percent: [
+                { q: "y 隨 x 正變。若 x 增加 20%，y 增加多少 %？", a: "20" }, // 20 or 20%
+                { q: "y 隨 x² 正變。若 x 增加 10%，y 增加多少 %？", a: "21" },
+                { q: "y 隨 x² 正變。若 x 減少 20%，y 減少多少 %？", a: "36" } // 1 - 0.8^2 = 0.36
+            ],
+            app: [
+                { q: "圓面積 A 隨半徑 r 的平方正變。若半徑變為 3 倍，面積變為多少倍？", a: "9" },
+                { q: "收入 I 隨工時 h 正變。做 4 小時賺 $200，做 6 小時賺多少？", a: "300" }
+            ]
+        },
+        water: { // Inverse
+            basic: [
+                { q: "y 隨 x 反變。當 x=2, y=10。求 k。", a: "20" },
+                { q: "y 隨 x 反變。x=4, y=5。求 x=10 時的 y。", a: "2" },
+                { q: "y 隨 x² 反變。k=100。當 x=5 時，y=?", a: "4" }
+            ],
+            percent: [
+                { q: "y 隨 x 反變。若 x 增加 100% (變 2 倍)，y 會減少多少 %？", a: "50" },
+                { q: "y 隨 x 反變。若 x 減少 50%，y 會增加多少 %？", a: "100" },
+                { q: "y 隨 x² 反變。若 x 變為 2 倍，y 變為原來的幾倍？(輸入小數)", a: "0.25" }
+            ],
+            app: [
+                { q: "波義耳定律：P 隨 V 反變。V=10, P=50。若 V壓縮至 5，P 是多少？", a: "100" },
+                { q: "工程隊：人數 N 隨天數 D 反變。5 人做需 20 天，10 人做需幾天？", a: "10" }
+            ]
+        },
+        fire: { // Joint
+            basic: [
+                { q: "z 隨 x 正變且隨 y 正變。z=kxy。若 x, y 都變 2 倍，z 變幾倍？", a: "4" },
+                { q: "z 隨 x 正變且隨 y 反變。x=4, y=2, z=10。求 k。", a: "5" },
+            ],
+            percent: [
+                { q: "z = kxy。x 增加 10%，y 增加 20%，求 z 增加多少 %？", a: "32" }, // 1.1*1.2 = 1.32
+                { q: "V = k r² h。r 增加 10%，h 減少 10%。V 增加多少 %？", a: "8.9" } // 1.21 * 0.9 = 1.089
+            ],
+            app: [
+                { q: "三角形面積 A 隨底 b 和高 h 聯變。若 b 和 h 都減半，面積變為原本的幾倍？", a: "0.25" }
+            ]
+        },
+        thunder: { // Partial
+            basic: [
+                { q: "y = k1 + k2x。當 x=0, y=5。求 k1。", a: "5" },
+                { q: "C = 100 + 2n。求 n=50 時的 C。", a: "200" }
+            ],
+            percent: [
+                { q: "部分變沒有簡單的百分比關係，但考考你：y=50+10x。若 x 由 10 變 11 (增10%)，y 增加多少 %？(y由150變160)", a: "6.67" } // approx
+            ],
+            app: [
+                { q: "的士收費：首 2 公里 $20，之後每公里 $10。行駛 5 公里需付多少元？(20 + 3*10)", a: "50" }
+            ]
+        }
+    };
+
+    // --- 全局狀態 ---
+    const userProgress = {
+        nature: { score: 0, level: 0 },
+        water:  { score: 0, level: 0 },
+        fire:   { score: 0, level: 0 },
+        thunder:{ score: 0, level: 0 }
+    };
+    
+    let currentElement = ''; // nature, water, fire, thunder
+    let currentType = '';    // basic, percent, app
+    let currentQuestion = null;
+
+    // --- 頁面導航 ---
+
+    function selectElement(el) {
+        currentElement = el;
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('mainHeader').style.display = 'none';
+        document.getElementById('typeMenu').style.display = 'block';
+        
+        // 設定子選單標題顏色
+        const colors = { nature: '#10b981', water: '#3b82f6', fire: '#f59e0b', thunder: '#8b5cf6' };
+        document.getElementById('selectedTopicTitle').style.color = colors[el];
+        
+        // 更新按鈕顏色
+        const btns = document.querySelectorAll('.type-btn');
+        btns.forEach(b => b.style.borderColor = colors[el]);
+    }
+
+    function goHome() {
+        document.getElementById('typeMenu').style.display = 'none';
+        document.getElementById('mainMenu').style.display = 'grid';
+        document.getElementById('mainHeader').style.display = 'block';
+        updateMainMenuCards();
+    }
+
+    function startGame(type) {
+        currentType = type;
+        document.getElementById('typeMenu').style.display = 'none';
+        document.getElementById('gameInterface').style.display = 'flex';
+        
+        // 設定遊戲介面顏色
+        const colors = { nature: '#10b981', water: '#3b82f6', fire: '#f59e0b', thunder: '#8b5cf6' };
+        document.querySelector('#submitBtn').style.background = colors[currentElement];
+        
+        updateGamePetUI();
+        loadRandomQuestion();
+    }
+
+    function goBackToType() {
+        document.getElementById('gameInterface').style.display = 'none';
+        document.getElementById('typeMenu').style.display = 'block';
+    }
+
+    // --- 遊戲邏輯 ---
+
+    function loadRandomQuestion() {
+        const list = questionBank[currentElement][currentType];
+        // 隨機選一題
+        currentQuestion = list[Math.floor(Math.random() * list.length)];
+        
+        document.getElementById('gameQTag').innerText = getTypeName(currentType);
+        document.getElementById('questionText').innerText = currentQuestion.q;
+        document.getElementById('playerInput').value = '';
+        document.getElementById('feedbackArea').innerHTML = '';
+        document.getElementById('playerInput').focus();
+    }
+
+    function getTypeName(t) {
+        if(t === 'basic') return '基礎運算';
+        if(t === 'percent') return '百分數變化';
+        if(t === 'app') return '應用題';
+        return '題目';
+    }
+
+    function checkAnswer() {
+        let rawInput = document.getElementById('playerInput').value;
+        if(!rawInput) return;
+
+        // --- 智能解析輸入 ---
+        // 1. 移除 % 符號 (例如 "20%" -> "20")
+        // 2. 移除空格
+        // 3. 處理 "pi" (如果題目需要係數，這裡簡化為只對比數字部分，或者如果答案本身是純數字)
+        
+        // 預期答案 (來自題庫)
+        let correctVal = parseFloat(currentQuestion.a);
+        
+        // 學生輸入處理
+        let cleanInput = rawInput.toLowerCase().replace('%', '').replace('pi', '').replace('π', '').trim();
+        let userVal = parseFloat(cleanInput);
+
+        // 比對
+        if(!isNaN(userVal) && Math.abs(userVal - correctVal) < 0.1) {
+            // 答對
+            handleSuccess();
+        } else {
+            // 答錯
+            handleFail();
+        }
+    }
+
+    function handleSuccess() {
+        const feedback = document.getElementById('feedbackArea');
+        feedback.innerHTML = `<span class="success-msg">✅ 正確！進化能量 +1</span>`;
+        
+        // 增加分數
+        userProgress[currentElement].score++;
+        checkEvolution();
+        updateGamePetUI();
+
+        // 1.5秒後下一題
+        setTimeout(() => {
+            loadRandomQuestion();
+        }, 1500);
+    }
+
+    function handleFail() {
+        const feedback = document.getElementById('feedbackArea');
+        feedback.innerHTML = `<span class="error-msg">❌ 錯誤，再試試看！</span>`;
+        
+        // 寵物搖晃動畫
+        const petIcon = document.getElementById('gamePetIcon');
+        petIcon.style.animation = 'none';
+        petIcon.offsetHeight; /* trigger reflow */
+        petIcon.style.animation = 'shake 0.5s';
+    }
+
+    // --- 進化系統 ---
+
+    function checkEvolution() {
+        const score = userProgress[currentElement].score;
+        let lvl = 0;
+        
+        // 簡單的升級門檻：3題 Lv2, 6題 Lv3, 9題 LvMax
+        if (score >= 9) lvl = 3;
+        else if (score >= 6) lvl = 2;
+        else if (score >= 3) lvl = 1;
+        else lvl = 0;
+
+        // 如果等級提升，可以彈出提示 (這裡簡化為直接更新 UI)
+        userProgress[currentElement].level = lvl;
+    }
+
+    function updateGamePetUI() {
+        const lvl = userProgress[currentElement].level;
+        const petData = evolutionPaths[currentElement][lvl];
+        
+        document.getElementById('gamePetIcon').innerText = petData.icon;
+        document.getElementById('gamePetName').innerText = petData.name;
+        document.getElementById('gamePetDesc').innerText = petData.desc;
+    }
+
+    function updateMainMenuCards() {
+        const elements = ['nature', 'water', 'fire', 'thunder'];
+        elements.forEach(el => {
+            const lvl = userProgress[el].level;
+            const score = userProgress[el].score;
+            const petData = evolutionPaths[el][lvl];
+            
+            // 更新圖標與名字
+            document.getElementById(`icon-${el}`).innerText = petData.icon;
+            document.getElementById(`lvl-${el}`).innerText = petData.name;
+            
+            // 更新進度條 (以 10 分為滿)
+            let percent = Math.min((score / 10) * 100, 100);
+            document.getElementById(`bar-${el}`).style.width = percent + '%';
+        });
+    }
+
+    function petInteract() {
+        const msgs = ["我要變強！", "多做幾題！", "你算對了嗎？", "百分比要注意 1+r 喔"];
+        const feedback = document.getElementById('feedbackArea');
+        feedback.innerText = msgs[Math.floor(Math.random() * msgs.length)];
+        feedback.style.color = "#9ca3af";
+    }
+
+    // 支援 Enter 鍵
+    document.getElementById('playerInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') checkAnswer();
+    });
+
+    // 初始化
+    updateMainMenuCards();
+
+</script>
+
+</body>
+</html>
